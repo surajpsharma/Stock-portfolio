@@ -53,6 +53,13 @@ export async function signUp(formData: FormData) {
     redirect("/login?error=exists");
   }
 
+  // When Supabase email confirmation is disabled, signup returns a session.
+  // In that case, sign the user in immediately without asking them to verify email.
+  if (data.session) {
+    redirect("/dashboard");
+  }
+
+  // If confirmation is still enabled in Supabase, no session is returned.
   redirect("/login?message=check-email");
 }
 
