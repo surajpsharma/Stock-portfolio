@@ -5,10 +5,19 @@ type Props = { searchParams: Promise<{ error?: string; message?: string }> };
 
 export default async function LoginPage({ searchParams }: Props) {
   const params = await searchParams;
-  const message = params.message === "check-email" ? "Check your email to confirm your account, then sign in." : "";
-  const error = params.error === "invalid" ? "Email or password is incorrect."
-    : params.error === "weak-password" ? "Use a password with at least 8 characters."
-    : params.error === "signup" ? "Could not create your account. Check the details and try again." : "";
+  const message = params.message === "check-email"
+    ? "Account request received. Check your inbox and spam folder for the confirmation email before signing in."
+    : "";
+  const errors: Record<string, string> = {
+    invalid: "Email or password is incorrect. Check the email and the password you used when you first created the account.",
+    unconfirmed: "Your email address is not confirmed yet. Open the latest TradeLedger confirmation email, then try signing in again.",
+    "rate-limit": "Too many attempts or emails were requested. Please wait before trying again. Do not keep pressing the button.",
+    exists: "An account may already exist with this email. Use Sign in, or reset its password instead of creating another account.",
+    "weak-password": "Use a password with at least 8 characters.",
+    missing: "Enter both your email address and password.",
+    signup: "Supabase could not create the account. Please check the email and try again later."
+  };
+  const error = params.error ? errors[params.error] || "" : "";
 
   return (
     <main className="auth-shell">
@@ -16,8 +25,8 @@ export default async function LoginPage({ searchParams }: Props) {
         <Link className="brand" href="/"><span className="brand-mark">T</span> TradeLedger <span className="brand-ai">AI</span></Link>
         <h1>Welcome to your ledger.</h1>
         <p>Sign in or create an account to keep your trading records private and in one place.</p>
-        {message && <p>{message}</p>}
-        {error && <p className="error">{error}</p>}
+        {message && <p role="status">{message}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
         <form action={signIn}>
           <h2>Sign in</h2>
           <label className="field">Email address<input name="email" type="email" autoComplete="email" required placeholder="you@example.com" /></label>
