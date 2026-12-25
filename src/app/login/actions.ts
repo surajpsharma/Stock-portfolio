@@ -4,21 +4,55 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export async function signIn(formData: FormData) {
-  const email = String(formData.get("email") || "").trim();
+  const email = String(formData.get("email") || "").trim().toLowerCase();
   const password = String(formData.get("password") || "");
+
+  if (!email || !password) redirect("/login?error=missing");
+
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) redirect("/login?error=invalid");
+
+  if (error) {
+    const code = String(error.code || "");
+    const message = String(error.message || "").toLowerCase();
+    if (code === "email_not_confirmed" || message.includes("email not confirmed")) {
+      redirect("/login?error=unconfirmed");
+    }
+    if (error.status === 429 || code.includes("rate") || message.includes("rate limit")) {
+      redirect("/login?error=rate-limit");
+    }
+    redirect("/login?error=invalid");
+  }
+
   redirect("/dashboard");
 }
 
 export async function signUp(formData: FormData) {
-  const email = String(formData.get("email") || "").trim();
+  const email = String(formData.get("email") || "").trim().toLowerCase();
   const password = String(formData.get("password") || "");
+
+  if (!email) redirect("/login?error=missing");
   if (password.length < 8) redirect("/login?error=weak-password");
+
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({ email, password });
-  if (error) redirect("/login?error=signup");
+  const { data, error } = await supabase.auth.signUp({ email, password });
+
+  if (error) {
+    const code = String(error.code || "");
+    const message = String(error.message || "").toLowerCase();
+    if (error.status === 429 || code.includes("rate") || message.includes("rate limit")) {
+      redirect("/login?error=rate-limit");
+    }
+    if (message.includes("already registered") || message.includes("already exists")) {
+      redirect("/login?error=exists");
+    }
+    redirect("/login?error=signup");
+  }
+
+  if (data.user && data.user.identities?.length === 0) {
+    redirect("/login?error=exists");
+  }
+
   redirect("/login?message=check-email");
 }
 
