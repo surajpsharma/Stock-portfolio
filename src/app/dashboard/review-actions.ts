@@ -137,18 +137,26 @@ export async function approveImport(formData: FormData) {
   if (!accountId) redirect("/dashboard?processError=account");
   const trades = review.proposed_records as TradeRow[];
   for (const trade of trades) {
+    const timeText = trade.raw_data?.order_time || "";
+    const timeMatch = timeText.match(/(\\d{1,2}):(\\d{2})\\s*(AM|PM)/i);
+    let executionIso = new Date(trade.trade_date + "T12:00:00+05:30").toISOString();
+    if (timeMatch) {
+      let hours = Number(timeMatch[1]) % 12;
+      if (timeMatch[3].toUpperCase() === "PM") hours += 12;
+      executionIso = new Date(`${trade.trade_date}T${String(hours).padStart(2,"0")}:${timeMatch[2]}:00+05:30`).toISOString();
+    }
     const { data: order, error: orderError } = await supabase.from("orders").insert({
       user_id:user.id, broker_account_id:accountId, import_job_id:review.import_job_id,
       broker_order_id:trade.broker_order_id, exchange:trade.exchange, symbol:trade.symbol,
       segment:trade.segment, product_type:trade.product_type, side:trade.side, status:"filled",
-      quantity:trade.quantity, order_price:trade.price, order_time:new Date(trade.trade_date+"T12:00:00+05:30").toISOString(),
+      quantity:trade.quantity, order_price:trade.price, order_time:executionIso,
       trade_date:trade.trade_date, raw_data:trade.raw_data,
     }).select("id").single();
     if (orderError || !order) redirect(`/dashboard/import/${review.import_job_id}?processError=save`);
     const { error: executionError } = await supabase.from("executions").insert({
       user_id:user.id, order_id:order.id, symbol:trade.symbol, exchange:trade.exchange,
       segment:trade.segment, side:trade.side, quantity:trade.quantity, price:trade.price,
-      executed_at:new Date(trade.trade_date+"T12:00:00+05:30").toISOString(), trade_date:trade.trade_date, raw_data:trade.raw_data,
+      executed_at:executionIso, trade_date:trade.trade_date, raw_data:trade.raw_data,
     });
     if (executionError) redirect(`/dashboard/import/${review.import_job_id}?processError=save`);
   }
