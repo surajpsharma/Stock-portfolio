@@ -13,7 +13,7 @@ export default async function ImportReviewPage({params,searchParams}:Props) {
   const supabase = await createClient();
   const {data:{user}} = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const {data:job} = await supabase.from("import_jobs").select("id,original_filename,source_type,status,extracted_data").eq("id",id).eq("user_id",user.id).single();
+  const {data:job} = await supabase.from("import_jobs").select("id,original_filename,source_type,status,extracted_data,storage_path").eq("id",id).eq("user_id",user.id).single();
   if (!job) notFound();
   const {data:review} = await supabase.from("import_reviews").select("id,proposed_records,review_status,created_at").eq("import_job_id",id).eq("user_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
   const trades = (review?.proposed_records || []) as Trade[];
