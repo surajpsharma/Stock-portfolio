@@ -95,7 +95,7 @@ function extractTrades(csv: string): TradeRow[] {
       broker_order_id: pick(raw, ["orderid","brokerorderid","order_id"]) || null,
       raw_data: raw,
     } satisfies TradeRow;
-  }).filter((r): r is TradeRow => r !== null);
+  }).filter((r) => r !== null) as TradeRow[];
 }
 
 export async function processBrokerImport(formData: FormData) {
