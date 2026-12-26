@@ -2,7 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/login/actions";
-import { uploadBrokerFile } from "./import-actions";\nimport { processBrokerImport } from "./review-actions";
+import { uploadBrokerFile } from "./import-actions";
+import { processBrokerImport } from "./review-actions";
 
 type DashboardProps = {
   searchParams: Promise<{ uploaded?: string; uploadError?: string; imported?: string; rejected?: string; processError?: string }>;
@@ -55,7 +56,10 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
         <div className="panel-heading"><div><span className="panel-kicker">STEP 01 · ADD YOUR ACTIVITY</span><h2>Import broker activity</h2></div><span className="secure-note">Private upload · 10 MB max</span></div>
         <p className="muted">Upload a broker CSV, contract-note PDF, or trade screenshot. Your file stays in your private account storage.</p>
         {params.uploaded === "1" && <p className="success-message" role="status">File uploaded successfully. It is saved as awaiting processing; no trades have been added to your ledger yet.</p>}
-        {params.uploadError && <p className="error-message" role="alert">{uploadErrors[params.uploadError] || "Upload failed. Please try again."}</p>}\n        {params.imported === "1" && <p className="success-message">Approved trades have been added to your ledger.</p>}\n        {params.rejected === "1" && <p className="muted">Import rejected. No trades were added.</p>}\n        {params.processError && <p className="error-message">Import processing needs attention: {params.processError}</p>}
+        {params.uploadError && <p className="error-message" role="alert">{uploadErrors[params.uploadError] || "Upload failed. Please try again."}</p>}
+        {params.imported === "1" && <p className="success-message">Approved trades have been added to your ledger.</p>}
+        {params.rejected === "1" && <p className="muted">Import rejected. No trades were added.</p>}
+        {params.processError && <p className="error-message">Import processing needs attention: {params.processError}</p>}
         <form action={uploadBrokerFile} className="upload-form">
           <label className="field">Broker
             <select name="broker" required defaultValue="groww">
