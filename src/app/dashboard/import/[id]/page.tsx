@@ -5,7 +5,7 @@ import { approveImport, rejectImport } from "../../review-actions";
 import ScreenshotOcrReview from "./screenshot-ocr-review";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ processError?: string; unsupported?: string }> };
-type Trade = { trade_date:string; symbol:string; side:"buy"|"sell"; quantity:number; price:number; exchange:string|null; segment:string; product_type:string; broker_order_id:string|null };
+type Trade = { trade_date:string; symbol:string; side:"buy"|"sell"; quantity:number; price:number; exchange:string|null; segment:string; product_type:string; broker_order_id:string|null; raw_data?:Record<string,string> };
 
 export default async function ImportReviewPage({params,searchParams}:Props) {
   const {id} = await params;
@@ -42,7 +42,7 @@ export default async function ImportReviewPage({params,searchParams}:Props) {
       {!review && job.source_type === "contract_note" && <p className="muted">PDF contract-note OCR is not available yet. Groww screenshots and CSV files are supported first.</p>}
       {review && <>
         <div className="review-stats"><div><strong>{trades.length}</strong><span>Detected trades</span></div><div><strong>{review.review_status}</strong><span>Review status</span></div></div>
-        <div className="table-scroll"><table className="trade-table"><thead><tr><th>DATE</th><th>SYMBOL</th><th>SIDE</th><th>QTY</th><th>PRICE</th><th>SEGMENT</th></tr></thead><tbody>{trades.map((t,i)=><tr key={i}><td>{t.trade_date}</td><td>{t.symbol}</td><td>{t.side.toUpperCase()}</td><td>{t.quantity}</td><td>₹{t.price.toLocaleString("en-IN")}</td><td>{t.segment}</td></tr>)}</tbody></table></div>
+        <div className="table-scroll"><table className="trade-table"><thead><tr><th>DATE</th><th>TIME</th><th>SYMBOL</th><th>SIDE</th><th>QTY</th><th>PRICE</th><th>SEGMENT</th></tr></thead><tbody>{trades.map((t,i)=><tr key={i}><td>{t.trade_date}</td><td>{t.raw_data?.order_time || "—"}</td><td>{t.symbol}</td><td>{t.side.toUpperCase()}</td><td>{t.quantity}</td><td>₹{t.price.toLocaleString("en-IN")}</td><td>{t.segment}</td></tr>)}</tbody></table></div>
         {review.review_status === "pending" ? <div className="review-actions"><p className="muted">Verify every row and price. Only approve if the preview matches your broker statement.</p><form action={approveImport}><input type="hidden" name="reviewId" value={review.id}/><button className="button button-primary" type="submit">Approve and add {trades.length} trades</button></form><form action={rejectImport}><input type="hidden" name="reviewId" value={review.id}/><button className="logout" type="submit">Reject import</button></form></div> : <p className="success-message">This review is {review.review_status}.</p>}
       </>}
     </section>
