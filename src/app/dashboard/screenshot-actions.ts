@@ -34,6 +34,9 @@ export async function saveScreenshotReview(formData: FormData) {
     .eq("id", importId).eq("user_id", user.id).single();
   if (!job || job.source_type !== "screenshot" || job.status === "completed") redirect("/dashboard");
 
+  const { data: existingReview } = await supabase.from("import_reviews").select("id").eq("import_job_id", importId).eq("user_id", user.id).eq("review_status", "pending").limit(1).maybeSingle();
+  if (existingReview) redirect(`/dashboard/import/${importId}`);
+
   const trades: ScreenshotTrade[] = [];
   for (const item of parsed) {
     if (!item || typeof item !== "object") continue;
