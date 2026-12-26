@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { approveImport, rejectImport } from "../review-actions";
+import { approveImport, rejectImport } from "../../review-actions";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ processError?: string; unsupported?: string }> };
 type Trade = { trade_date:string; symbol:string; side:"buy"|"sell"; quantity:number; price:number; exchange:string|null; segment:string; product_type:string; broker_order_id:string|null };
@@ -31,7 +31,7 @@ export default async function ImportReviewPage({params,searchParams}:Props) {
       <p className="muted">{job.original_filename} · {job.status.replace("_"," ")}</p>
       {query.processError && <p className="error-message" role="alert">{errorMessages[query.processError] || "Processing failed."}</p>}
       {query.unsupported && <p className="error-message">Automatic extraction for PDF and image files is not available yet. CSV processing is available first.</p>}
-      {!review && job.source_type === "csv" && <div className="review-empty"><p className="muted">This CSV has not been processed yet.</p><form action={async (formData:FormData)=>{"use server"; const {processBrokerImport}=await import("../review-actions"); await processBrokerImport(formData);}}><input type="hidden" name="importId" value={id}/><button className="button button-primary" type="submit">Analyze CSV and preview trades →</button></form></div>}
+      {!review && job.source_type === "csv" && <div className="review-empty"><p className="muted">This CSV has not been processed yet.</p><form action={async (formData:FormData)=>{"use server"; const {processBrokerImport}=await import("../../review-actions"); await processBrokerImport(formData);}}><input type="hidden" name="importId" value={id}/><button className="button button-primary" type="submit">Analyze CSV and preview trades →</button></form></div>}
       {!review && job.source_type !== "csv" && <p className="muted">PDF and image extraction will be added in the next milestone. Please use a broker CSV for now.</p>}
       {review && <>
         <div className="review-stats"><div><strong>{trades.length}</strong><span>Detected trades</span></div><div><strong>{review.review_status}</strong><span>Review status</span></div></div>
