@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { createWorker } from "tesseract.js";
-import { saveScreenshotReview } from "../screenshot-actions";
+import { saveScreenshotReview } from "../../screenshot-actions";
 
 type ParsedTrade = { order_time: string; symbol: string; side: "buy" | "sell"; quantity: number; price: number; ocr_text: string };
 
